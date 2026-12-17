@@ -1,0 +1,50 @@
+{
+	"name": "webhooks.mcbe.wtf",
+	"version": "1.0.0",
+	"description": "Speedrun bot but using slash commands",
+	"keywords": [
+		"discord",
+		"speedrun"
+	],
+	"homepage": "https://webhooks.mcbe.wtf/",
+	"bugs": {
+		"url": "https://github.com/MCBE-Speedrunning/webhooks.mcbe.wtf",
+		"email": "luca@lucamatei.com"
+	},
+	"license": "GPL-3.0",
+	"author": "Luca-Matei Pintilie <luca@lucamatei.com>",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/AnInternetTroll/speedrunbot-slash.git"
+	},
+	"bin": "main.ts",
+	"type": "module",
+	"main": "main.ts",
+	"scripts": {
+		"start": "node main.ts",
+		"lint": "oxlint",
+		"lint:fix": "oxlint --fix",
+		"fmt": "oxfmt",
+		"fmt:check": "oxfmt --check",
+		"types:check": "tsc",
+		"check": "pnpm fmt:check && pnpm lint && pnpm types:check"
+	},
+	"dependencies": {
+		"@octokit/webhooks": "^14.4.0",
+		"srvx": "^1.0.8"
+	},
+	"devDependencies": {
+		"@types/node": "^26.6.11",
+		"oxfmt": "^0.82.0",
+		"oxlint": "^1.97.0",
+		"typescript": "^7.0.2"
+	},
+	"devEngines": {
+		"packageManager": {
+			"name": "pnpm",
+			"version": "^11",
+			"onFail": "warn"
+		}
+	},
+	"engineStrict": false
+}

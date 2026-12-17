@@ -13,15 +13,15 @@ and as such we need to write an application to do this for us.
 Development
 -----------
 
-Use deno v2.0.0 or higher.
+Use node v24.0 or higher and pnpm v11.0 or higher.
 
 Deployment
 ----------
 
-Deployment can be done through the github workflow, which will publish the
-project to Deno Deploy.
+The OCI image is published to github registry. Or the app can be run as any
+other node app.
 
-The required environment secret variables are:
+This requires the following secrets:
 
 - GH_WEBHOOK_SECRET
 	* A secret that GitHub and this application must share
@@ -29,15 +29,4 @@ The required environment secret variables are:
 	- What git ref to listen to. For example "master"
 - DISCORD_WEBHOOK_URL
 	- What discord webhook URL to send the message to
-
-In addition for the deployment process the following environment secret
-variables are required:
-
-- DENO_DEPLOY_ORGANISATION_NAME
-	* Organisation name. This is configured when setting up the account for
-	  the first time, or when a new organisation is added.
-- PROJECT_NAME
-	* What the project will be called in deno deploy. Must be unique per organisation.
-- DENO_DEPLOY_TOKEN
-	* An account token which will be used to deploy.
 

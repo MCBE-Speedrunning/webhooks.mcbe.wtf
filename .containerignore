@@ -1,0 +1,9 @@
+.env
+node_modules
+.git
+.github
+.gitignore
+*.md
+.containerignore
+Containerfile
+

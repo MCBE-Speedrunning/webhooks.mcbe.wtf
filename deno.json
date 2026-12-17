@@ -1,8 +1,0 @@
-{
-	"fmt": {
-		"useTabs": true
-	},
-	"imports": {
-		"@octokit/webhooks": "npm:@octokit/webhooks@13.3.0"
-	}
-}

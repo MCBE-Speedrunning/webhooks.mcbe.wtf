@@ -14,11 +14,17 @@
 /// You should have received a copy of the GNU General Public License
 /// along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-import { createEventHandler, EmitterWebhookEvent } from "@octokit/webhooks";
+import { createEventHandler } from "@octokit/webhooks";
+import type { EmitterWebhookEvent } from "@octokit/webhooks";
+import { serve } from "srvx";
 
-const secret = Deno.env.get("GH_WEBHOOK_SECRET");
-const refToWatch = Deno.env.get("GH_WEBHOOK_REF");
-const discordUrl = Deno.env.get("DISCORD_WEBHOOK_URL");
+const secret = process.env["GH_WEBHOOK_SECRET"];
+const refToWatch = process.env["GH_WEBHOOK_REF"];
+const discordUrl = process.env["DISCORD_WEBHOOK_URL"];
+
+if (!secret || !refToWatch || !discordUrl) {
+	throw new Error("Missing configuration");
+}
 
 async function sendMessage(content: string) {
 	if (!secret || !refToWatch || !discordUrl) {
@@ -42,13 +48,12 @@ const eventHandler = createEventHandler({ secret });
 eventHandler.on("push", async ({ payload }) => {
 	if (payload.ref === `refs/heads/${refToWatch}`) {
 		const content = `${payload.pusher.name} updated the rules
-${
-			payload.commits.map((c) =>
-				`[${
-					c.id.substring(0, 11)
-				}](<${payload.repository.html_url}/commit/${c.id}>): ${c.message}`
-			).join("\n")
-		}
+${payload.commits
+	.map(
+		(c) =>
+			`[${c.id.substring(0, 11)}](<${payload.repository.html_url}/commit/${c.id}>): ${c.message}`,
+	)
+	.join("\n")}
 
 [Compare changes](<${payload.repository.html_url}/compare/${payload.before}...${payload.after}>)`;
 
@@ -56,29 +61,31 @@ ${
 	}
 });
 
-Deno.serve(async (req) => {
-	if (req.url.endsWith("/github")) {
-		const id = req.headers.get(
-			"x-github-delivery",
-		) as EmitterWebhookEvent["id"];
-		const name = req.headers.get(
-			"x-github-event",
-		) as EmitterWebhookEvent["name"];
-		if (!id || !name) {
+serve({
+	gracefulShutdown: true,
+	fetch: async (req) => {
+		if (req.url.endsWith("/github")) {
+			const id = req.headers.get("x-github-delivery") as EmitterWebhookEvent["id"];
+			const name = req.headers.get("x-github-event") as EmitterWebhookEvent["name"];
+			if (!id || !name) {
+				return Response.json(
+					{
+						message: "id or name is missing",
+					},
+					{ status: 400 },
+				);
+			}
+			const payload = (await req.json()) as EmitterWebhookEvent["payload"];
+			// @ts-expect-error wtf?
+			eventHandler.receive({
+				id,
+				name,
+				payload,
+			});
 			return Response.json({
-				message: "id or name is missing",
-			}, { status: 400 });
+				message: "Triggered webhook",
+			});
 		}
-		const payload = (await req.json()) as EmitterWebhookEvent["payload"];
-		// @ts-expect-error wtf?
-		eventHandler.receive({
-			id,
-			name,
-			payload,
-		});
-		return Response.json({
-			message: "Triggered webhook",
-		});
-	}
-	return Response.json({ status: "OK" });
+		return Response.json({ status: "OK" });
+	},
 });
